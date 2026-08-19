@@ -1,19 +1,25 @@
-# Dashboard (dashboard_map_technology_centers.py)
-streamlit
-streamlit_folium
-pandas
-numpy
-geopandas
-scikit-learn
-plotly
-folium
-mapclassify
-kneed
-matplotlib
 
+# Versions are pinned to a set verified to work together (dashboard executed
+# end-to-end against the committed data on Python 3.12, 2026-08).
+# The unpinned originals broke as the ecosystem moved (st.cache removal,
+# geopandas.datasets removal, pandas >= 2.0 groupby changes).
+ 
+# Dashboard (dashboard_map_technology_centers.py)
+streamlit==1.61.1
+streamlit-folium==0.27.4
+pandas==3.0.2
+numpy==2.4.4
+geopandas==1.1.4
+scikit-learn==1.8.0
+plotly==6.9.0
+folium==0.20.0
+mapclassify==2.10.0
+kneed==0.8.6
+matplotlib==3.10.9
+ 
 # Data processing and preliminary analysis
 # (data_processing.py, prelim_analysis/*.py)
-geopy
-missingno
-plotnine
-openpyxl
+geopy==2.5.0
+missingno==0.5.2
+plotnine==0.15.8
+openpyxl==3.1.5
