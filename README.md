@@ -14,7 +14,7 @@ The NSA Cybersecurity Collaboration Center works with the Defense Industrial Bas
 
 - **[USAspending](https://www.usaspending.gov/)** — all federal contract subawards for CY 2021 (the official open data source for federal spending). The raw export (`All_Contracts_Subawards_2022-04-12_H19M40S39_1.csv`) is intentionally **not** committed; see Setup.
 - **[U.S. Census Bureau NAICS](https://www.census.gov/naics/?48967)** — the 2–6 digit 2022 NAICS code list, used to label each award's industry at every level of the hierarchy.
-- **[Census cartographic boundary files](https://www.census.gov/geographies/mapping-files/time-series/geo/carto-boundary-file.html)** — `cb_2018_us_state_500k` state shapefile, used in the preliminary static maps. Only `.shp` and `.shx` are committed; the companion `.dbf` and `.prj` are not, so `prelim_analysis_1.py` will fail on `geopandas.read_file` until you re-download the full shapefile bundle from the Census link above.
+- **[Natural Earth](https://www.naturalearthdata.com/downloads/110m-cultural-vectors/)** — 110m admin-0 countries, used as the world outline in the preliminary static map. Fetched from the Natural Earth CDN at runtime on GeoPandas 1.0+ (`geopandas.datasets` was removed in that release; the script falls back automatically).
 - **[OpenStreetMap Nominatim](https://nominatim.org/)** (via `geopy`) — geocodes each distinct subawardee address to latitude/longitude.
 
 Geocoding results are cached to `final/subawardee_locations.csv` so the Nominatim pass only has to run once.
@@ -45,13 +45,11 @@ Python 3, plus `requirements.txt`:
 streamlit          streamlit_folium   pandas
 numpy              geopandas          scikit-learn
 plotly             folium             mapclassify
-kneed              matplotlib
+kneed              matplotlib         geopy
+missingno          plotnine           openpyxl
 ```
 
-> **Note:** `requirements.txt` covers the dashboard. The data-processing and preliminary-analysis scripts additionally import `geopy`, `missingno`, and `plotnine` — install those too if you plan to rebuild the dataset from raw:
-> ```bash
-> pip install geopy missingno plotnine
-> ```
+The first block in `requirements.txt` is what the dashboard needs; the second (`geopy`, `missingno`, `plotnine`, `openpyxl`) is what `data_processing.py` and the `prelim_analysis/` scripts additionally require.
 
 ## Setup
 
@@ -88,6 +86,16 @@ Only needed if you want to refresh with a newer USAspending export.
 
 Geocoding thousands of distinct addresses against the public Nominatim endpoint takes a long time and is rate-limited — this is why the results are cached to CSV.
 
+### Preliminary analysis
+
+The three `prelim_analysis/` scripts resolve their paths relative to the repository root, so they run from any working directory:
+
+```bash
+python prelim_analysis/prelim_analysis_1.py   # static matplotlib scatter over a world outline
+python prelim_analysis/prelim_analysis_2.py   # interactive_map.html — every subawardee (~16 MB, gitignored)
+python prelim_analysis/prelim_analysis_3.py   # interactive_map_clusters.html — DBSCAN on NAICS 2131
+```
+
 ## Project structure
 
 ```
@@ -98,10 +106,9 @@ Geocoding thousands of distinct addresses against the public Nominatim endpoint 
 │   ├── prelim_analysis_1.py              # Static matplotlib/geopandas map of subawardee locations
 │   ├── prelim_analysis_2.py              # Interactive Folium map, subset by NAICS
 │   ├── prelim_analysis_3.py              # DBSCAN clustering experiments
-│   └── interactive_map.html              # Map output — written by BOTH _2 and _3, last run wins
+│   └── interactive_map_clusters.html     # Rendered output of prelim_analysis_3.py
 ├── raw/
 │   ├── 2-6 digit_2022_Codes.xlsx         # Census NAICS code list
-│   ├── cb_2018_us_state_500k.shp/.shx    # Census state boundaries (.dbf/.prj not committed)
 │   └── raw.zip                           # (Git LFS)
 ├── final/
 │   ├── final_subawards.csv               # Geocoded subawards with NAICS labels + WKT geometry
