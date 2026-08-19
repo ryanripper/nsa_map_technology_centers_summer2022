@@ -1,3 +1,4 @@
+# Dashboard (dashboard_map_technology_centers.py)
 streamlit
 streamlit_folium
 pandas
@@ -9,3 +10,10 @@ folium
 mapclassify
 kneed
 matplotlib
+
+# Data processing and preliminary analysis
+# (data_processing.py, prelim_analysis/*.py)
+geopy
+missingno
+plotnine
+openpyxl
