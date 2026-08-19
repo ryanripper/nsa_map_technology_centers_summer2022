@@ -79,10 +79,9 @@ Then: pick a NAICS code, pick DBSCAN or OPTICS, and (for DBSCAN) accept or adjus
 
 Only needed if you want to refresh with a newer USAspending export.
 
-1. Download the CY 2021 "All Contracts Subawards" export from USAspending and place it in `raw/`.
-2. Open `data_processing.py` and replace the hardcoded absolute paths (they currently point at `/Users/ryanripper/Desktop/NSA/...`) with paths valid on your machine.
-3. Uncomment the `get_locations_results(...).to_csv(...)` call to run the Nominatim geocoding pass, and the two `to_csv` calls at the end that write `final/final_subawards.csv` and `final/final_naics.csv`.
-4. Run `python data_processing.py`.
+1. Download the CY 2021 "All Contracts Subawards" export from USAspending and place it in `raw/` under the filename `data_processing.py` expects.
+2. Uncomment the `get_locations_results(...).to_csv(...)` call to run the Nominatim geocoding pass, and the two `to_csv` calls at the end that write `final/final_subawards.csv` and `final/final_naics.csv`. They are commented out by default so an accidental run cannot overwrite the committed datasets.
+3. Run `python data_processing.py` (paths resolve relative to the repository root, so any working directory is fine).
 
 Geocoding thousands of distinct addresses against the public Nominatim endpoint takes a long time and is rate-limited — this is why the results are cached to CSV.
 
