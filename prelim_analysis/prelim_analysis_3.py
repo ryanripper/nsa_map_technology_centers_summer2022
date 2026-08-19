@@ -15,16 +15,20 @@ from sklearn.cluster import DBSCAN
 from sklearn import metrics
 from sklearn.neighbors import NearestNeighbors
 import plotly.express as px
+from pathlib import Path
 
 # Add additional settings to notebook.
 warnings.filterwarnings("ignore")
+
+# Resolve paths relative to the repository root so this runs from any directory.
+REPO_ROOT = Path(__file__).resolve().parent.parent
 
 ##### MACHINE LEARNING
 
 # Load final data.
 data_final = \
 (pd
- .read_csv("/Users/ryanripper/Desktop/NSA/nsa_map_technology_centers_summer2022/final/final_subawards.csv")
+ .read_csv(REPO_ROOT / "final" / "final_subawards.csv")
 )
 
 # Collect code columns to convert to strings.
@@ -132,5 +136,6 @@ data_final_test.explore(
     name = "subawards" # Name of the layer on the map.
 )
 
-# Save the map.
-map.save("/Users/ryanripper/Desktop/NSA/nsa_map_technology_centers_summer2022/prelim_analysis/interactive_map.html")
+# Save the map. Written to its own filename so it no longer overwrites the
+# non-clustered map produced by prelim_analysis_2.py.
+map.save(str(REPO_ROOT / "prelim_analysis" / "interactive_map_clusters.html"))
