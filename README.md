@@ -39,7 +39,7 @@ Cluster `-1` is the noise/outlier label and is excluded from the reported cluste
 
 ## Requirements
 
-Python 3, plus `requirements.txt`:
+Python 3, plus `requirements.txt` (versions are pinned to a set verified to work together — the dashboard was executed end-to-end against the committed data on that exact set):
 
 ```
 streamlit          streamlit_folium   pandas
@@ -83,7 +83,9 @@ Only needed if you want to refresh with a newer USAspending export.
 2. Uncomment the `get_locations_results(...).to_csv(...)` call to run the Nominatim geocoding pass, and the two `to_csv` calls at the end that write `final/final_subawards.csv` and `final/final_naics.csv`. They are commented out by default so an accidental run cannot overwrite the committed datasets.
 3. Run `python data_processing.py` (paths resolve relative to the repository root, so any working directory is fine).
 
-Geocoding thousands of distinct addresses against the public Nominatim endpoint takes a long time and is rate-limited — this is why the results are cached to CSV.
+Geocoding thousands of distinct addresses against the public Nominatim endpoint takes a long time — the geocoder is rate-limited to one request per second per Nominatim's usage policy — which is why the results are cached to CSV.
+
+**Note on the geocoding cache:** geocode queries now include the state code and ZIP (street + city alone made Nominatim resolve ambiguous city names to the wrong country). The committed `final/subawardee_locations.csv` was built with the old street + city key, so a rebuild **must** re-run the geocoding pass (step 2) — merging a new address key against the old cache would silently drop nearly every row.
 
 ### Preliminary analysis
 
