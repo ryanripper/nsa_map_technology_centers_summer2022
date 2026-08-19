@@ -15,16 +15,20 @@ from sklearn.cluster import DBSCAN
 from sklearn import metrics
 from sklearn.neighbors import NearestNeighbors
 import plotly.express as px
+from pathlib import Path
 
 # Add additional settings to notebook.
 warnings.filterwarnings("ignore")
+
+# Resolve paths relative to the repository root so this runs from any directory.
+REPO_ROOT = Path(__file__).resolve().parent.parent
 
 ##### PLOT RESULTS - EXAMPLE 2 - INTERACTIVE
 
 # Load final data.
 data_final = \
 (pd
- .read_csv("/Users/ryanripper/Desktop/NSA/nsa_map_technology_centers_summer2022/final/final_subawards.csv")
+ .read_csv(REPO_ROOT / "final" / "final_subawards.csv")
 )
 
 # Convert geometry string to geometry type.
@@ -94,8 +98,9 @@ def plot_subaward_map(naics = ""):
         name = "subawards" # Name of the layer on the map.
     )
 
-    # Save the map.
-    map.save("/Users/ryanripper/Desktop/NSA/nsa_map_technology_centers_summer2022/prelim_analysis/interactive_map.html")
+    # Save the map. Note prelim_analysis_3.py writes interactive_map_clusters.html
+    # so the two scripts no longer overwrite each other's output.
+    map.save(str(REPO_ROOT / "prelim_analysis" / "interactive_map.html"))
 
 # Run function to plot map and save to HTML.
 plot_subaward_map()
