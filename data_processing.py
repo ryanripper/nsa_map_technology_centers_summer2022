@@ -15,16 +15,20 @@ from sklearn.cluster import DBSCAN
 from sklearn import metrics
 from sklearn.neighbors import NearestNeighbors
 import plotly.express as px
+from pathlib import Path
 
 # Add additional settings to notebook.
 warnings.filterwarnings("ignore")
+
+# Resolve paths relative to the repository root so this runs from any directory.
+REPO_ROOT = Path(__file__).resolve().parent
 
 ##### DATA COLLECTION AND WRANGLING
 
 # Read in all subaward data.
 data_sub_awards_all = \
 (pd
- .read_csv("/Users/ryanripper/Desktop/NSA/nsa_map_technology_centers_summer2022/raw/All_Contracts_Subawards_2022-04-12_H19M40S39_1.csv")
+ .read_csv(REPO_ROOT / "raw" / "All_Contracts_Subawards_2022-04-12_H19M40S39_1.csv")
 )
 
 # Create column with first two numbers of NIACS.
@@ -45,7 +49,7 @@ data_sub_awards_all["prime_award_naics_code_6"] = data_sub_awards_all.prime_awar
 # Load 2-6 digit 2022 Code file for NAICS. https://www.census.gov/naics/?48967
 naics_all = \
 (pd
- .read_excel("/Users/ryanripper/Desktop/NSA/nsa_map_technology_centers_summer2022/raw/2-6 digit_2022_Codes.xlsx")
+ .read_excel(REPO_ROOT / "raw" / "2-6 digit_2022_Codes.xlsx")
  .iloc[:, [1, 2]]
 )
 
@@ -139,12 +143,12 @@ def get_locations_results(addresses):
     return(locations_results)
 
 # Save results to a CSV to avoid having to run again.
-# get_locations_results(subawardee_address).to_csv("/Users/ryanripper/Desktop/NSA/nsa_map_technology_centers_summer2022/final/subawardee_locations.csv", index = False)
+# get_locations_results(subawardee_address).to_csv(REPO_ROOT / "final" / "subawardee_locations.csv", index = False)
 
 # Load the address results.
 locations_results = \
 (pd
- .read_csv("/Users/ryanripper/Desktop/NSA/nsa_map_technology_centers_summer2022/final/subawardee_locations.csv")
+ .read_csv(REPO_ROOT / "final" / "subawardee_locations.csv")
 )
 
 # Merge address results to main contract dataframe.
@@ -195,7 +199,7 @@ data_final["subaward_amount_avg_str"] = \
 data_final = geopandas.GeoDataFrame(data_final, geometry = geopandas.points_from_xy(data_final.Longitude, data_final.Latitude))
 
 # Save final data to CSV for future use.
-# data_final.to_csv("/Users/ryanripper/Desktop/NSA/nsa_map_technology_centers_summer2022/final/final_subawards.csv", index = False)
+# data_final.to_csv(REPO_ROOT / "final" / "final_subawards.csv", index = False)
 
 # Create Data Frame to hold all possible NAICS values.
 naics_options = pd.concat([
@@ -207,4 +211,4 @@ naics_options = pd.concat([
 ], ignore_index = True).drop_duplicates().sort_values(by = ["Code"])
 
 # Save final NAICS data to CSV for future use.
-# naics_options.to_csv("/Users/ryanripper/Desktop/NSA/nsa_map_technology_centers_summer2022/final/final_naics.csv", index = False)
+# naics_options.to_csv(REPO_ROOT / "final" / "final_naics.csv", index = False)
